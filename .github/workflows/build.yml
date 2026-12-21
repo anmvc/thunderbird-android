@@ -9,21 +9,22 @@ jobs:
     strategy:
       matrix:
         include:
-          # main branch
           - { branch: main, module: app-thunderbird, flavor: full, buildType: debug }
           - { branch: main, module: app-thunderbird, flavor: foss, buildType: debug }
           - { branch: main, module: app-thunderbird, flavor: full, buildType: daily }
           - { branch: main, module: app-thunderbird, flavor: foss, buildType: daily }
           - { branch: main, module: app-k9mail, flavor: full, buildType: debug }
           - { branch: main, module: app-k9mail, flavor: foss, buildType: debug }
-          # beta branch
           - { branch: beta, module: app-thunderbird, flavor: full, buildType: beta }
           - { branch: beta, module: app-thunderbird, flavor: foss, buildType: beta }
-          # release branch
           - { branch: release, module: app-thunderbird, flavor: full, buildType: release }
           - { branch: release, module: app-thunderbird, flavor: foss, buildType: release }
           - { branch: release, module: app-k9mail, flavor: full, buildType: release }
           - { branch: release, module: app-k9mail, flavor: foss, buildType: release }
+    env:
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.repository.max.tentatives=6
+        -Dorg.gradle.internal.repository.initial.backoff=2000
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +33,10 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ matrix.branch != 'main' }}
       - name: Build
         run: |
           F=$(tr '[:lower:]' '[:upper:]' <<< "${{ matrix.flavor }}" | cut -c1)${{ matrix.flavor }}
