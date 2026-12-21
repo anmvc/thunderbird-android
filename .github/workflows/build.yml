@@ -1,0 +1,43 @@
+name: build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          # main branch
+          - { branch: main, module: app-thunderbird, flavor: full, buildType: debug }
+          - { branch: main, module: app-thunderbird, flavor: foss, buildType: debug }
+          - { branch: main, module: app-thunderbird, flavor: full, buildType: daily }
+          - { branch: main, module: app-thunderbird, flavor: foss, buildType: daily }
+          - { branch: main, module: app-k9mail, flavor: full, buildType: debug }
+          - { branch: main, module: app-k9mail, flavor: foss, buildType: debug }
+          # beta branch
+          - { branch: beta, module: app-thunderbird, flavor: full, buildType: beta }
+          - { branch: beta, module: app-thunderbird, flavor: foss, buildType: beta }
+          # release branch
+          - { branch: release, module: app-thunderbird, flavor: full, buildType: release }
+          - { branch: release, module: app-thunderbird, flavor: foss, buildType: release }
+          - { branch: release, module: app-k9mail, flavor: full, buildType: release }
+          - { branch: release, module: app-k9mail, flavor: foss, buildType: release }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - name: Build
+        run: |
+          F=$(tr '[:lower:]' '[:upper:]' <<< "${{ matrix.flavor }}" | cut -c1)${{ matrix.flavor }}
+          B=$(tr '[:lower:]' '[:upper:]' <<< "${{ matrix.buildType }}" | cut -c1)${{ matrix.buildType }}
+          ./gradlew :${{ matrix.module }}:assemble${F}${B}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.module }}-${{ matrix.flavor }}-${{ matrix.buildType }}
+          path: ${{ matrix.module }}/build/outputs/apk/${{ matrix.flavor }}/${{ matrix.buildType }}/*.apk   
