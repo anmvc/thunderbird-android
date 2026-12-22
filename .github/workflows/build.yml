@@ -39,9 +39,11 @@ jobs:
           cache-read-only: ${{ matrix.branch != 'main' }}
       - name: Build
         run: |
-          F=$(tr '[:lower:]' '[:upper:]' <<< "${{ matrix.flavor }}" | cut -c1)${{ matrix.flavor }}
-          B=$(tr '[:lower:]' '[:upper:]' <<< "${{ matrix.buildType }}" | cut -c1)${{ matrix.buildType }}
-          ./gradlew :${{ matrix.module }}:assemble${F}${B}
+          F="${{ matrix.flavor }}"
+          F="$(tr '[:lower:]' '[:upper:]' <<< "${F:0:1}")${F:1}"
+          B="${{ matrix.buildType }}"
+          B="$(tr '[:lower:]' '[:upper:]' <<< "${B:0:1}")${B:1}"
+          ./gradlew :${{ matrix.module }}:assemble${F}${B}   
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}-${{ matrix.flavor }}-${{ matrix.buildType }}
