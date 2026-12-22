@@ -12,7 +12,9 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        mavenCentral()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/") {
+            name = "MavenCentralMirror"
+        }
         gradlePluginPortal()
     }
 }
@@ -27,7 +29,7 @@ dependencyResolutionManagement {
     repositories {
         mavenLocal {
             content {
-                includeGroupAndSubgroups("net.thunderbird.components")
+                incmavenCentradSubgroups("net.thunderbird.components")
             }
         }
         google {
@@ -55,7 +57,9 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("net.thunderbird.components")
             }
         }
-        mavenCentral()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/") {
+            name = "MavenCentralMirror"
+        }
     }
 }
 
