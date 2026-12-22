@@ -12,7 +12,9 @@ dependencyResolutionManagement {
     repositories {
         gradlePluginPortal()
         google()
-        mavenCentral()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/") {
+            name = "MavenCentralMirror"
+        }
     }
 
     versionCatalogs.create("libs") {
