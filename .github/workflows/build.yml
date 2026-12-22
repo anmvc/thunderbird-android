@@ -7,24 +7,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      max-parallel: 4
       matrix:
         include:
-          - { branch: main, module: app-thunderbird, flavor: full, buildType: debug }
-          - { branch: main, module: app-thunderbird, flavor: foss, buildType: debug }
-          - { branch: main, module: app-thunderbird, flavor: full, buildType: daily }
-          - { branch: main, module: app-thunderbird, flavor: foss, buildType: daily }
-          - { branch: main, module: app-k9mail, flavor: full, buildType: debug }
-          - { branch: main, module: app-k9mail, flavor: foss, buildType: debug }
-          - { branch: beta, module: app-thunderbird, flavor: full, buildType: beta }
-          - { branch: beta, module: app-thunderbird, flavor: foss, buildType: beta }
+          - { branch: main,    module: app-thunderbird, flavor: full, buildType: debug }
+          - { branch: main,    module: app-thunderbird, flavor: foss, buildType: debug }
+          - { branch: main,    module: app-thunderbird, flavor: full, buildType: daily }
+          - { branch: main,    module: app-thunderbird, flavor: foss, buildType: daily }
+          - { branch: main,    module: app-k9mail,      flavor: full, buildType: debug }
+          - { branch: main,    module: app-k9mail,      flavor: foss, buildType: debug }
+          - { branch: beta,    module: app-thunderbird, flavor: full, buildType: beta }
+          - { branch: beta,    module: app-thunderbird, flavor: foss, buildType: beta }
           - { branch: release, module: app-thunderbird, flavor: full, buildType: release }
           - { branch: release, module: app-thunderbird, flavor: foss, buildType: release }
-          - { branch: release, module: app-k9mail, flavor: full, buildType: release }
-          - { branch: release, module: app-k9mail, flavor: foss, buildType: release }
-    env:
-      GRADLE_OPTS: >-
-        -Dorg.gradle.internal.repository.max.tentatives=6
-        -Dorg.gradle.internal.repository.initial.backoff=2000
+          - { branch: release, module: app-k9mail,      flavor: full, buildType: release }
+          - { branch: release, module: app-k9mail,      flavor: foss, buildType: release }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,17 +30,20 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Cache Gradle
+        uses: actions/cache@v4
         with:
-          cache-provider: basic
-          cache-read-only: ${{ matrix.branch != 'main' }}
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}
       - name: Build
         run: |
           F="${{ matrix.flavor }}"
           F="$(tr '[:lower:]' '[:upper:]' <<< "${F:0:1}")${F:1}"
           B="${{ matrix.buildType }}"
           B="$(tr '[:lower:]' '[:upper:]' <<< "${B:0:1}")${B:1}"
-          ./gradlew :${{ matrix.module }}:assemble${F}${B}   
+          ./gradlew :${{ matrix.module }}:assemble${F}${B} --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}-${{ matrix.flavor }}-${{ matrix.buildType }}
